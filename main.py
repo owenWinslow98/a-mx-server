@@ -5,9 +5,10 @@ import numpy as np
 import time
 from mcpapi import IOSMCP
 from rapidocr import RapidOCR
-from helper import save_image, is_pure_black, mcp_result_to_bgr,getPosByWord,getTapParam,posMapping
+from helper import save_image, is_pure_black, mcp_result_to_bgr,getPosByWord,getTapParam,posMapping,screenABPosByGamepersonPos
 from imshowTool import mouse_callback, imgToolInit,imshowV2
-from imgHelper import CircleBtn, SqureBtn
+from imgHelper import CircleBtn, SqureBtn,getGamePersonPos
+from scriptList import retractNav
 engine = RapidOCR(
     params={
         "Global.log_level": "error",  # 屏蔽 [INFO] 和 [WARNING]
@@ -26,22 +27,31 @@ def sendTap(x, y):
 def getImg():
     return mcp_result_to_bgr(mcp.screenshot())
 
+def getImgEx():
+    return mcp_result_to_bgr(mcp.screenshot())
+
+def drawRedSqure(x1,y1,x2,y2,curImg):
+    return cv2.rectangle(curImg, (x1, y1), (x2, y2), (0, 0, 255), 2)
+
+def drawRedCircle(cx, cy, curImg):
+    return cv2.circle(curImg, (cx, cy), 5, (0, 0, 255), 2)
 if __name__ == "__main__":
-    curImg = getImg()
-    if(is_pure_black(curImg)):
+    curImg = getImgEx()
+    if is_pure_black(curImg):
         mcp.wake_and_home()
         time.sleep(1)
 
     curImg = cv2.rotate(curImg, cv2.ROTATE_90_COUNTERCLOCKWISE)
 
-    result = engine(curImg)
-    pos = getPosByWord(result, "指引")
-    retractNavBtn = CircleBtn(pos[0] - 47, pos[1] - 13, 10)
-    pos = retractNavBtn.pos()
-    mappos = posMapping(pos[0], pos[1])
-    sendTap(mappos[0], mappos[1])
-    print(mappos)
-    cv2.circle(curImg, (int(mappos[0]), int(mappos[1])), radius=3, color=(0, 0, 255), thickness=-1)
-    save_image(curImg)
-    imshowV2(curImg, pos)
+    personGamePos = getGamePersonPos(curImg, engine)
+    print(personGamePos)
+    # fubenguanyuan npc 199 160
+    npcAbPos = screenABPosByGamepersonPos(personGamePos[0],personGamePos[1],199, 160)
+    print(npcAbPos)
+    drawRedCircle(npcAbPos[0], npcAbPos[1], curImg)
+    cv2.imshow("personPos", curImg)
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
+
+    # imshowV2(curImg, (cx, cy))
     

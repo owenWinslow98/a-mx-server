@@ -1,6 +1,7 @@
 import math
 import random
-
+import cv2
+import re
 class CircleBtn:
     def __init__(self, x, y, radius):
         """
@@ -107,3 +108,21 @@ class SqureBtn:
                 py = inner_top + random.random() * inner_h
 
         return math.floor(px), math.floor(py)
+
+
+def getGamePersonPos(img, engine):
+    roi_img = img[33:50, 118:195]
+    roi_img = cv2.copyMakeBorder(roi_img, 20, 20, 0, 0, cv2.BORDER_CONSTANT, value=(255, 255, 255))
+    result = engine(roi_img)
+
+    # RapidOCROutput 的文字在 txts 属性里，可能是 None
+    txts = getattr(result, "txts", None)
+    if not txts:
+        return None
+
+    for txt in txts:
+        m = re.search(r"(\d+)\s*[，,]\s*(\d+)", txt)
+        if m:
+            return int(m.group(1)), int(m.group(2))
+
+    return None

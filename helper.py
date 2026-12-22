@@ -153,3 +153,8 @@ def getTapParam():
     return (getTapRadius(), getTapDuration())
 
 
+def screenABPosByGamepersonPos(gpersonx, gpersony, gnpcx, gppcy):
+    # person abpos 448 207
+    dx = gpersonx - gnpcx
+    dy = gppcy - gpersony
+    return (448 - dx * 15, 207 - dy * 15)

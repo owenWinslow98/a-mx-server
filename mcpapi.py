@@ -296,6 +296,12 @@ class IOSMCP:
             args["debug"] = debug
         return self.call_tool("screenshot", args)
 
+    def screenshotEx(self, debug: bool | None = None) -> Any:
+        args: dict[str, Any] = {}
+        if debug is not None:
+            args["debug"] = debug
+        return self.call_tool("screenshotEx", args)
+
     def get_ui_elements(
         self,
         clickable_only: bool | None = None,

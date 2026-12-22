@@ -130,6 +130,7 @@ def imshowV2(curImg, source):
                     f"box updated: pos={state['target_pos']}, "
                     f"valid:{_format_valid(state['target_pos'])}, "
                     f"top_left={_format_valid(top_left)}, bottom_right={_format_valid(bottom_right)}, size=({w}, {h})"
+                    # f"top_left={top_left}, bottom_right={bottom_right}, size=({w}, {h})"
                 )
             else:
                 continue
