@@ -152,3 +152,4 @@ def getTapParam():
     """返回 (radius, duration) 元组"""
     return (getTapRadius(), getTapDuration())
 
+
