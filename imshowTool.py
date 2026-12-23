@@ -96,6 +96,7 @@ def imshowV2(curImg, source):
         "target_pos": None,
     }
     cv2.setMouseCallback("Editor", mouse_callback, state)
+    cv2.circle(state["img"], sourcePoint, 5, (0, 0, 255), 2)
     cv2.imshow("Editor", state["img"])
 
     while True:
@@ -126,10 +127,13 @@ def imshowV2(curImg, source):
                 top_left, bottom_right, w, h = _square_rect(
                     state["target_pos"], state["size"], state["sq_x_extra"]
                 )
+                diff_left_top = _format_valid(top_left)
+                diff_bottom_right = _format_valid(bottom_right)
+
                 print(
                     f"box updated: pos={state['target_pos']}, "
                     f"valid:{_format_valid(state['target_pos'])}, "
-                    f"top_left={_format_valid(top_left)}, bottom_right={_format_valid(bottom_right)}, size=({w}, {h})"
+                    f"top_left={diff_left_top}, bottom_right={diff_bottom_right}, size=({w}, {h})"
                     # f"top_left={top_left}, bottom_right={bottom_right}, size=({w}, {h})"
                 )
             else:

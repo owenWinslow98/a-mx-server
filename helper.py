@@ -50,6 +50,7 @@ def getPosByWord(
     min_score: float = 0.7,
     case_sensitive: bool = False,
     return_all: bool = False,
+    anchor: str = "center",
 ):
     if not text or ocroutput is None:
         return [] if return_all else None
@@ -76,6 +77,7 @@ def getPosByWord(
             continue
 
         cand = str(raw_txt)
+        # cand = "".join(cand.split())
         cmp_cand = cand if case_sensitive else cand.lower()
 
         if mode == "exact":
@@ -94,9 +96,20 @@ def getPosByWord(
 
         xs = arr[:, 0]
         ys = arr[:, 1]
+        x_min, x_max = float(xs.min()), float(xs.max())
+        y_min, y_max = float(ys.min()), float(ys.max())
 
-        x = int(round(float((xs.min() + xs.max()) / 2)))
-        y = int(round(float((ys.min() + ys.max()) / 2)))
+        if anchor == "topleft":
+            x, y = int(round(x_min)), int(round(y_min))
+        elif anchor == "topright":
+            x, y = int(round(x_max)), int(round(y_min))
+        elif anchor == "bottomleft":
+            x, y = int(round(x_min)), int(round(y_max))
+        elif anchor == "bottomright":
+            x, y = int(round(x_max)), int(round(y_max))
+        else:  # center
+            x = int(round((x_min + x_max) / 2))
+            y = int(round((y_min + y_max) / 2))
 
         matches.append((x, y, cand, float(score)))
 
@@ -108,6 +121,34 @@ def getPosByWord(
     if return_all:
         return [(x, y) for x, y, _, _ in matches]
     return (matches[0][0], matches[0][1])
+
+
+def getPosByWordArr(
+    ocroutput,
+    text_arr: list[str],
+    *,
+    mode: str = "contains",   # "contains" | "exact" | "startswith"
+    min_score: float = 0.7,
+    case_sensitive: bool = False,
+    anchor: str = "center",
+):
+    if not text_arr or ocroutput is None:
+        return []
+
+    posArr = []
+    for word in text_arr:
+        pts = getPosByWord(
+            ocroutput,
+            word,
+            mode=mode,
+            min_score=min_score,
+            case_sensitive=case_sensitive,
+            return_all=True,
+            anchor=anchor,
+        )
+        posArr.extend(pts)
+
+    return posArr
 
 def posMapping(x, y):
     # 顺时针 90° 框 -> 逆时针 90° 映射回 414x896 屏幕坐标系

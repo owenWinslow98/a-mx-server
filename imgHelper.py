@@ -2,6 +2,16 @@ import math
 import random
 import cv2
 import re
+import os
+
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+conversationbox_close_img_path = os.path.join(BASE_DIR, "assets", "conversationbox_close.png")
+shoppinglist_empty_selected_img_path = os.path.join(BASE_DIR, "assets", "shoppinglist_empty_selected.png")
+conversationbox_close_TEMPLATE = cv2.imread(conversationbox_close_img_path, cv2.IMREAD_COLOR)
+shoppinglist_empty_selected_TEMPLATE = cv2.imread(shoppinglist_empty_selected_img_path, cv2.IMREAD_COLOR)
+
+
 class CircleBtn:
     def __init__(self, x, y, radius):
         """
@@ -108,6 +118,31 @@ class SqureBtn:
                 py = inner_top + random.random() * inner_h
 
         return math.floor(px), math.floor(py)
+
+
+def hasConversationClose(curimg, threshold=0.8):
+    # roi: x1=801, y1=294, x2=846, y2=339
+    x1, y1, x2, y2 = 801, 294, 846, 339
+    roi = curimg[y1:y2, x1:x2]
+
+    if roi.shape[0] < conversationbox_close_TEMPLATE.shape[0] or roi.shape[1] < conversationbox_close_TEMPLATE.shape[1]:
+        return False
+
+    res = cv2.matchTemplate(roi, conversationbox_close_TEMPLATE, cv2.TM_CCOEFF_NORMED)
+    _, max_val, _, _ = cv2.minMaxLoc(res)
+    return max_val >= threshold
+
+def hasShoppingItemSelected(curimg, threshold=0.8):
+    # roi: top_left=(507, 45), bottom_right=(566, 104)
+    x1, y1, x2, y2 = 507, 45, 566, 104
+    roi = curimg[y1:y2, x1:x2]
+
+    if roi.shape[0] < shoppinglist_empty_selected_TEMPLATE.shape[0] or roi.shape[1] < shoppinglist_empty_selected_TEMPLATE.shape[1]:
+        return False
+
+    res = cv2.matchTemplate(roi, shoppinglist_empty_selected_TEMPLATE, cv2.TM_CCOEFF_NORMED)
+    _, max_val, _, _ = cv2.minMaxLoc(res)
+    return max_val < threshold
 
 
 def getGamePersonPos(img, engine):
