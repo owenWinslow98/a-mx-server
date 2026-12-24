@@ -199,3 +199,24 @@ def screenABPosByGamepersonPos(gpersonx, gpersony, gnpcx, gppcy):
     dx = gpersonx - gnpcx
     dy = gppcy - gpersony
     return (448 - dx * 15, 207 - dy * 15)
+
+def divideNumbers(str):
+    """
+    将数字字符串按相邻相同数字分组。
+    例如 "112233" -> ["11", "22", "33"]
+    """
+    if not str:
+        return []
+    
+    result = []
+    current = str[0]
+    
+    for ch in str[1:]:
+        if ch == current[-1]:
+            current += ch
+        else:
+            result.append(current)
+            current = ch
+    
+    result.append(current)
+    return result

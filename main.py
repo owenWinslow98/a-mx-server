@@ -7,13 +7,13 @@ import random
 import schedule
 from mcpapi import IOSMCP
 from rapidocr import RapidOCR
-from helper import save_image, is_pure_black, mcp_result_to_bgr,getPosByWord,getTapParam,posMapping,screenABPosByGamepersonPos,getPosByWordArr
+from helper import save_image, is_pure_black, mcp_result_to_bgr,getPosByWord,getTapParam,posMapping,screenABPosByGamepersonPos,getPosByWordArr,divideNumbers
 from imshowTool import mouse_callback, imgToolInit,imshowV2
 from imgHelper import CircleBtn, SqureBtn,getGamePersonPos, hasConversationClose, hasShoppingItemSelected
 from scriptList import retractNav
 
 # 4656
-REFRESH_TIME = "44:35"
+REFRESH_TIME = "44:36"
 minute_part, second_part = REFRESH_TIME.split(":")
 engine = RapidOCR(
     params={
@@ -79,6 +79,62 @@ def clickShoppingMan():
     npcAbPos = screenABPosByGamepersonPos(personGamePos[0],personGamePos[1],199, 160)
     squre_tap(npcAbPos[0] -13, npcAbPos[1] - 44,npcAbPos[0] + 12, npcAbPos[1] - 1)
 
+def repeatInput(str, KEYBOARD_LIST):
+    count = len(str)
+    digit = int(str[0])
+    posSqure = KEYBOARD_LIST[digit]
+    repeat_duration = random.uniform(0.15, 0.19)
+    while(count > 0):
+        count = count - 1
+        squre_tap(*posSqure)
+        time.sleep(repeat_duration)
+
+def unlock_work(psw = "111215"):
+    img = None
+    has_unlock_box = False
+    pos = None
+    retryCount = 0
+    while(not has_unlock_box):
+        retryCount += 1
+        img = getImg()
+        result = engine(img)
+        print(result)
+        pos = getPosByWord(result, "请点击输入物品锁密码：")
+        if pos:
+            has_unlock_box = True
+        sleep_hold()
+        if retryCount > 8:
+            print("not unlock box")
+            return
+    # choose digit input 
+    squre_tap(pos[0]+454, pos[1]+186, pos[0]+541, pos[1]+219)
+    sleep_hold()
+    KEYBOARD_1 = (pos[0]-7, pos[1]+132, pos[0]+98, pos[1]+171)
+    KEYBOARD_2 = (pos[0]+159, pos[1]+130, pos[0]+260, pos[1]+169)
+    KEYBOARD_3 = (pos[0]+311, pos[1]+130, pos[0]+418, pos[1]+169)
+    KEYBOARD_4 = (pos[0]-14, pos[1]+184, pos[0]+103, pos[1]+223)
+    KEYBOARD_5 = (pos[0]+144, pos[1]+184, pos[0]+265, pos[1]+223)
+    KEYBOARD_6 = (pos[0]+301, pos[1]+184, pos[0]+422, pos[1]+223)
+    KEYBOARD_7 = (pos[0]-2, pos[1]+238, pos[0]+107, pos[1]+277)
+    KEYBOARD_8 = (pos[0]+149, pos[1]+239, pos[0]+256, pos[1]+276)
+    KEYBOARD_9 = (pos[0]+300, pos[1]+240, pos[0]+419, pos[1]+277)
+    KEYBOARD_0 = (pos[0]+147, pos[1]+291, pos[0]+266, pos[1]+328)
+
+    KEYBOARD_LIST = [KEYBOARD_0, KEYBOARD_1,KEYBOARD_2,KEYBOARD_3,
+                     KEYBOARD_4, KEYBOARD_5,KEYBOARD_6,KEYBOARD_7,
+                     KEYBOARD_8,KEYBOARD_9]
+    
+    numberGroup = divideNumbers(psw)
+    for item in numberGroup:
+        repeatInput(item, KEYBOARD_LIST)
+        time.sleep(random.uniform(0.25, 0.37))
+
+    # tap ack
+    squre_tap(pos[0]+562, pos[1]+184,pos[0]+617, pos[1]+285)
+    sleep_hold()
+    #repeat. click man
+    fubenshoppingWork()
+
 def fubenshoppingWork():
     img = None
     result = None
@@ -94,10 +150,19 @@ def fubenshoppingWork():
         if retrycount > 6:
             clickShoppingMan()
             retrycount = 0
-    sleep_for_next_conversation()
 
     squre_tap(616, 260, 735, 271)
     sleep_for_next_conversation()
+
+    # if have unlock operation
+    img = getImg()
+    result = engine(img)
+    pos = getPosByWord(result, "前往解锁界面")
+    if pos:
+        pos = getPosByWord(result, "请选择要做的事：")
+        squre_tap(pos[0]-23, pos[1]+33, pos[0]+54, pos[1]+56)
+        sleep_for_next_conversation()
+        return unlock_work("111215")
 
     # predict conversation2
     pos = None
@@ -130,7 +195,7 @@ def fubenshoppingWork():
 
     has_conversation = False
     shoppingListIndex = 0
-    index = 0
+
     while(not has_conversation):
         item = posList[shoppingListIndex % len(posList)]
         squre_tap(item[0]-39,item[1] + 4, item[0]+78, item[1]+35)
@@ -143,7 +208,7 @@ def fubenshoppingWork():
         sleep_hold()
         img = getImg()
         has_conversation = hasConversationClose(img)
-        index += 1
+        shoppingListIndex += 1
     time.sleep(random.uniform(2, 4))
     tap_conversation()
     # close shoppingList

@@ -28,7 +28,9 @@ def _square_rect(pos, size, x_extra=0):
 def _format_valid(pt):
     if sourcePoint is None or pt is None:
         return "None"
-    return f"({pt[0] - sourcePoint[0]}, {pt[1] - sourcePoint[1]})"
+    diffx = pt[0] - sourcePoint[0]
+    diffy = pt[1] - sourcePoint[1]
+    return f"(pos[0]{'+' if diffx >= 0 else ''}{diffx}, pos[1]{'+' if diffy >= 0 else ''}{diffy})"
 
 
 def _draw_overlay(state):
@@ -77,6 +79,10 @@ def mouse_callback(event, x, y, flags, param):
         if not has_target:
             _draw_overlay(param)
 
+def diff_points(point1, point2):
+    diffx = point1[0] - point2[0]
+    diffy = point1[1] - point2[1]
+    return (diffx, diffy)
 
 def imshowV2(curImg, source):
     global circle_radius, has_target, sourcePoint, TOOL_TYPE
@@ -127,14 +133,13 @@ def imshowV2(curImg, source):
                 top_left, bottom_right, w, h = _square_rect(
                     state["target_pos"], state["size"], state["sq_x_extra"]
                 )
-                diff_left_top = _format_valid(top_left)
-                diff_bottom_right = _format_valid(bottom_right)
+
+                
 
                 print(
                     f"box updated: pos={state['target_pos']}, "
                     f"valid:{_format_valid(state['target_pos'])}, "
-                    f"top_left={diff_left_top}, bottom_right={diff_bottom_right}, size=({w}, {h})"
-                    # f"top_left={top_left}, bottom_right={bottom_right}, size=({w}, {h})"
+                    f"top_left={_format_valid(top_left)}, bottom_right={_format_valid(bottom_right)}, size=({w}, {h})"
                 )
             else:
                 continue
