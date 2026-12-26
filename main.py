@@ -131,7 +131,7 @@ def unlock_work(psw = "111215"):
 
     # tap ack
     squre_tap(pos[0]+562, pos[1]+184,pos[0]+617, pos[1]+285)
-    sleep_hold()
+    sleep_for_next_conversation()
     #repeat. click man
     fubenshoppingWork()
 
@@ -185,7 +185,8 @@ def fubenshoppingWork():
         pos = getPosByWord(result, "切换图标模式")
         sleep_for_next_conversation()
 
-    posList = getPosByWordArr(result, ["炼妖石","奇境画卷","太虚之匙"], anchor = "topleft")
+    wanted_item_list = ["炼妖石","奇境画卷","太虚之匙"]
+    posList = getPosByWordArr(result, wanted_item_list, anchor = "topleft")
     if not posList:
         print("no shopping item")
         time.sleep(random.uniform(1.75, 3.75))
@@ -200,8 +201,12 @@ def fubenshoppingWork():
         item = posList[shoppingListIndex % len(posList)]
         squre_tap(item[0]-39,item[1] + 4, item[0]+78, item[1]+35)
         sleep_hold()
-        if not hasShoppingItemSelected(getImg()):
-            print("not selected")
+        img = getImg()
+        roi = img[58:97, 556:675]
+        result = engine(roi)
+        is_wanted_item_list = getPosByWordArr(result, wanted_item_list)
+        if not is_wanted_item_list:
+            print("selected wrong item")
             break
         #buy btn
         squre_tap(546, 351, 663, 378)
