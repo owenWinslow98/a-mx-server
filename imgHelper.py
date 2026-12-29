@@ -11,7 +11,12 @@ shoppinglist_empty_selected_img_path = os.path.join(BASE_DIR, "assets", "shoppin
 conversationbox_close_TEMPLATE = cv2.imread(conversationbox_close_img_path, cv2.IMREAD_COLOR)
 shoppinglist_empty_selected_TEMPLATE = cv2.imread(shoppinglist_empty_selected_img_path, cv2.IMREAD_COLOR)
 
-
+opened_map_flag_path = os.path.join(BASE_DIR, "assets", "opened_map_flag.png")
+opened_map_flag_TEMPLATE = cv2.imread(opened_map_flag_path, cv2.IMREAD_COLOR)
+exp_double_path = os.path.join(BASE_DIR, "assets", "exp_double.png")
+exp_double_TEMPLATE = cv2.imread(exp_double_path, cv2.IMREAD_COLOR)
+auto_fight_path = os.path.join(BASE_DIR, "assets", "auto_fight_icon.png")
+auto_fight_TEMPLATE = cv2.imread(auto_fight_path, cv2.IMREAD_COLOR)
 class CircleBtn:
     def __init__(self, x, y, radius):
         """
@@ -161,3 +166,64 @@ def getGamePersonPos(img, engine):
             return int(m.group(1)), int(m.group(2))
 
     return None
+
+def drawRedSqure(x1,y1,x2,y2,curImg):
+    return cv2.rectangle(curImg, (x1, y1), (x2, y2), (0, 0, 255), 2)
+
+def getROI(x1,y1, x2,y2, img):
+    return img[y1: y2, x1:x2]
+
+def getGamePosFromResult(result):
+    txts = getattr(result, "txts", None)
+    print("txts =", repr(txts))
+    if not txts:
+        return None
+    for txt in txts:
+        m = re.search(r"(\d+)\s*[，,]\s*(\d+)", txt)
+        if m:
+            return int(m.group(1)), int(m.group(2))
+    return None
+
+def getOpenedFlagPos(curimg, threshold=0.8):
+    # roi: top_left=(507, 45), bottom_right=(566, 104)
+    x1, y1, x2, y2 = 448, 207, 896, 414
+    roi = curimg[y1:y2, x1:x2]
+
+    if roi.shape[0] < opened_map_flag_TEMPLATE.shape[0] or roi.shape[1] < opened_map_flag_TEMPLATE.shape[1]:
+        return None
+
+    res = cv2.matchTemplate(roi, opened_map_flag_TEMPLATE, cv2.TM_CCOEFF_NORMED)
+    _, max_val, _, max_loc = cv2.minMaxLoc(res)
+    if max_val < threshold:
+        return None
+
+    # max_loc 是相对于 roi 的坐标，需要加回 roi 在 curimg 中的偏移量
+    top_left_x = x1 + max_loc[0]
+    top_left_y = y1 + max_loc[1]
+    return (top_left_x, top_left_y)
+
+def hasDoubleTime(curimg, threshold=0.8):
+    # roi: top_left=(507, 45), bottom_right=(566, 104)
+
+    x1, y1, x2, y2 = 696, 108, 831, 139
+    roi = curimg[y1:y2, x1:x2]
+
+    if roi.shape[0] < exp_double_TEMPLATE.shape[0] or roi.shape[1] < exp_double_TEMPLATE.shape[1]:
+        return None
+
+    res = cv2.matchTemplate(roi, exp_double_TEMPLATE, cv2.TM_CCOEFF_NORMED)
+    _, max_val, _, max_loc = cv2.minMaxLoc(res)
+    return max_val > threshold
+
+def hasAutoFightIcon(curimg, threshold=0.8):
+    # roi: pos[0]+826, pos[1]+347), bottom_right=(pos[0]+887, pos[1]+406
+
+    x1, y1, x2, y2 = 826, 347, 887, 406
+    roi = curimg[y1:y2, x1:x2]
+
+    if roi.shape[0] < auto_fight_TEMPLATE.shape[0] or roi.shape[1] < auto_fight_TEMPLATE.shape[1]:
+        return None
+
+    res = cv2.matchTemplate(roi, auto_fight_TEMPLATE, cv2.TM_CCOEFF_NORMED)
+    _, max_val, _, max_loc = cv2.minMaxLoc(res)
+    return max_val > threshold

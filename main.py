@@ -13,7 +13,7 @@ from imgHelper import CircleBtn, SqureBtn,getGamePersonPos, hasConversationClose
 from scriptList import retractNav
 
 # 4656
-REFRESH_TIME = "44:36"
+REFRESH_TIME = "48:06"
 minute_part, second_part = REFRESH_TIME.split(":")
 engine = RapidOCR(
     params={
@@ -22,7 +22,7 @@ engine = RapidOCR(
     }
 )# 首次运行自动下载默认模型并缓存
 
-mcp = IOSMCP("http://192.168.1.253:8090")
+mcp = IOSMCP("http://192.168.1.149:8090")
 
 imgToolInit()
 
@@ -98,7 +98,6 @@ def unlock_work(psw = "111215"):
         retryCount += 1
         img = getImg()
         result = engine(img)
-        print(result)
         pos = getPosByWord(result, "请点击输入物品锁密码：")
         if pos:
             has_unlock_box = True
@@ -225,7 +224,7 @@ def my_task():
     time.sleep(random.randint(2,8))
     fubenshoppingWork()
 
-schedule.every().hour.at(f":{minute_part}").do(my_task)
+schedule.every().hour.at(f":{int(minute_part) - 1}").do(my_task)
 if __name__ == "__main__":
     while True:
         schedule.run_pending()

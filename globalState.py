@@ -1,0 +1,68 @@
+import cv2
+from mcpapi import IOSMCP
+from rapidocr import RapidOCR
+from helper import mcp_result_to_bgr, posMapping, getTapParam
+from imgHelper import SqureBtn
+import time
+import random
+import re
+engine = RapidOCR(
+    params={
+        "Global.log_level": "error",  # 屏蔽 [INFO] 和 [WARNING]
+        "Global.use_cls": False,      # 你已经手动旋转过，顺便省掉加载 cls 模型
+    }
+)
+mcp = IOSMCP("http://192.168.1.253:8090")
+
+def getImg():
+    return cv2.rotate(mcp_result_to_bgr(mcp.screenshot()), cv2.ROTATE_90_COUNTERCLOCKWISE)
+
+def getmcp():
+    return mcp
+
+def getOcrEngine():
+    return engine
+
+def sendTap(x, y):
+    params = getTapParam()
+    return mcp.tap_screen(x, y, params[0], params[1])
+
+def squre_tap(x1,y1, x2,y2):
+    squ = SqureBtn(x1,y1,x2,y2)
+    randompos = squ.pos()
+    mapedresult = posMapping(randompos[0],randompos[1])
+    sendTap(mapedresult[0], mapedresult[1])
+
+def sleep_for_next_big_action():
+    time.sleep(random.uniform(0.35, 0.83))
+
+def sleep_for_next_conversation():
+    time.sleep(random.uniform(0.35, 0.57))
+
+def sleep_hold():
+    time.sleep(random.uniform(0.17, 0.35))
+
+def getRoundNumber(result):
+    """
+    从 RapidOCROutput 对象中提取“第X回合”的数字
+    """
+    if result is None:
+        return None
+
+    txts = getattr(result, "txts", None)
+    if not txts:
+        return None
+
+    pattern = re.compile(r'第\s*(\d+)\s*回合')
+
+    for text in txts:
+        if not text:
+            continue
+        match = pattern.search(text)
+        if match:
+            return int(match.group(1))
+
+    return None
+
+def sleep_soft_fight():
+    time.sleep(random.uniform(4.4, 6.8))

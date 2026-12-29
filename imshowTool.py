@@ -84,7 +84,7 @@ def diff_points(point1, point2):
     diffy = point1[1] - point2[1]
     return (diffx, diffy)
 
-def imshowV2(curImg, source):
+def imshowV2(curImg, source = (0,0)):
     global circle_radius, has_target, sourcePoint, TOOL_TYPE
     has_target = False
     sourcePoint = source
