@@ -17,6 +17,21 @@ exp_double_path = os.path.join(BASE_DIR, "assets", "exp_double.png")
 exp_double_TEMPLATE = cv2.imread(exp_double_path, cv2.IMREAD_COLOR)
 auto_fight_path = os.path.join(BASE_DIR, "assets", "auto_fight_icon.png")
 auto_fight_TEMPLATE = cv2.imread(auto_fight_path, cv2.IMREAD_COLOR)
+
+zhongkui_avatar = os.path.join(BASE_DIR, "assets", "zhongkui_npc_avatar.png")
+zhongkui_avatar_TEMPLATE = cv2.imread(zhongkui_avatar, cv2.IMREAD_COLOR)
+
+mx_icon = os.path.join(BASE_DIR, "assets", "mx_icon.png")
+mx_icon_TEMPLATE = cv2.imread(mx_icon, cv2.IMREAD_COLOR)
+fashu_icon_flag = os.path.join(BASE_DIR, "assets", "fashu_icon_flag.png")
+fashu_icon_flag_TEMPLATE = cv2.imread(fashu_icon_flag, cv2.IMREAD_COLOR)
+
+quick_eyes = os.path.join(BASE_DIR, "assets", "quick_eyes.png")
+quick_eyes_TEMPLATE = cv2.imread(quick_eyes, cv2.IMREAD_COLOR)
+
+bag_flag = os.path.join(BASE_DIR, "assets", "bag_flag.png")
+bag_flag_TEMPLATE = cv2.imread(bag_flag, cv2.IMREAD_COLOR)
+
 class CircleBtn:
     def __init__(self, x, y, radius):
         """
@@ -227,3 +242,46 @@ def hasAutoFightIcon(curimg, threshold=0.8):
     res = cv2.matchTemplate(roi, auto_fight_TEMPLATE, cv2.TM_CCOEFF_NORMED)
     _, max_val, _, max_loc = cv2.minMaxLoc(res)
     return max_val > threshold
+
+def hasImg(template, x1,y1,x2,y2):
+    def inner(img, threshold=0.8):
+        roi = img[y1:y2,x1:x2]
+        if roi.shape[0] < template.shape[0] or roi.shape[1] < template.shape[1]:
+            return None
+        res = cv2.matchTemplate(roi, template, cv2.TM_CCOEFF_NORMED)
+        _, max_val, _, max_loc = cv2.minMaxLoc(res)
+        return max_val > threshold
+    return inner
+
+def getImgPos(template, x1, y1, x2, y2):
+    def inner(img, threshold=0.8):
+        roi = img[y1:y2, x1:x2]
+        th, tw = template.shape[:2]
+        if roi.shape[0] < th or roi.shape[1] < tw:
+            return None
+        res = cv2.matchTemplate(roi, template, cv2.TM_CCOEFF_NORMED)
+        _, max_val, _, max_loc = cv2.minMaxLoc(res)
+        if max_val <= threshold:
+            return None
+        # max_loc 是相对于 roi 的左上角，需要加回 roi 的偏移 (x1, y1)
+        left   = x1 + max_loc[0]
+        top    = y1 + max_loc[1]
+        right  = left + tw
+        bottom = top + th
+        return (left, top, right, bottom)
+    return inner
+
+def findZhongkuiAvatar():
+    return hasImg(zhongkui_avatar_TEMPLATE, 110, 272, 217, 299)
+
+def findActGUI():
+    return hasImg(mx_icon_TEMPLATE, 148, 333, 197, 382)
+
+def findFashuIcon():
+    return hasImg(fashu_icon_flag_TEMPLATE, 763, 315, 790, 346)
+
+def findQuickEyes():
+    return getImgPos(quick_eyes_TEMPLATE,  441,309, 778, 352)
+
+def findBagFlag():
+    return hasImg(bag_flag_TEMPLATE, 408, 14, 491, 45)

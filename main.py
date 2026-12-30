@@ -214,7 +214,9 @@ def fubenshoppingWork():
         has_conversation = hasConversationClose(img)
         shoppingListIndex += 1
     time.sleep(random.uniform(2, 4))
-    tap_conversation()
+    img = getImg()
+    if hasConversationClose(img):
+        tap_conversation()
     # close shoppingList
     time.sleep(random.uniform(1, 2.4))
     squre_tap(673, 25, 698, 50)

@@ -42,6 +42,9 @@ def sleep_for_next_conversation():
 def sleep_hold():
     time.sleep(random.uniform(0.17, 0.35))
 
+def sleep_normal():
+    time.sleep(random.uniform(1.7, 2.3))
+
 def getRoundNumber(result):
     """
     从 RapidOCROutput 对象中提取“第X回合”的数字
@@ -65,4 +68,11 @@ def getRoundNumber(result):
     return None
 
 def sleep_soft_fight():
-    time.sleep(random.uniform(4.4, 6.8))
+    time.sleep(random.uniform(2.3, 3.8))
+
+def tap_conversation():
+    squ = SqureBtn(486, 325,745, 386)
+    randompos = squ.pos()
+    mapedresult = posMapping(randompos[0],randompos[1])
+    sendTap(mapedresult[0], mapedresult[1])
+
