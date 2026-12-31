@@ -1,8 +1,8 @@
 import cv2
-from globalState import getRoundNumber, sleep_soft_fight, tap_conversation, getImg, getmcp,getOcrEngine,squre_tap,sleep_for_next_conversation, sleep_normal
+from globalState import sleep_hold, getRoundNumber, sleep_soft_fight, tap_conversation, getImg, getmcp,getOcrEngine,squre_tap,sleep_for_next_conversation, sleep_normal
 from imshowTool import imgToolInit,imshowV2
 from helper import save_image,getPosByWord
-from imgHelper import findBagFlag, findZhongkuiAvatar, findActGUI, findFashuIcon,findQuickEyes, hasConversationClose, hasAutoFightIcon
+from imgHelper import findsingleTaskTag, findBagFlag, findZhongkuiAvatar, findActGUI, findFashuIcon,findQuickEyes, hasConversationClose, hasAutoFightIcon
 
 from enum import Enum
 mcp = getmcp()
@@ -31,9 +31,9 @@ def getZhongkuiTaskWork():
                 return
             else:
                 squre_tap(pos[0]-23, pos[1]+33, pos[0]+54, pos[1]+56)
-                sleep_for_next_conversation()
+                sleep_hold()
         retryCount +=1
-        sleep_for_next_conversation()
+        sleep_hold()
 
 def hasGoZhongkuiTip(img):
     x1,y1,x2,y2 = 255,7,640,390
@@ -123,10 +123,22 @@ def is_in_fight(img):
         return False
     return True
 
+def checkDailyActTag():
+    img = getImg()
+    if not hasActGUI(img):
+        squre_tap(256,9, 289, 42)
+        sleep_for_next_conversation()
+        img = getImg()
+    
+    if not hasDailyTaskFlag(img):
+        squre_tap(172, 90, 269, 113)
+        sleep_hold()
+    
 hasActGUI = findActGUI()
 hasFashuIcon = findFashuIcon()
 getQuickEyes = findQuickEyes()
 hasOpenedBag = findBagFlag()
+hasDailyTaskFlag = findsingleTaskTag()
 if __name__ == "__main__":
 
     # check double time > 60
@@ -136,6 +148,7 @@ if __name__ == "__main__":
     # check bag empty > 4
     # check eyes > 20
 
+    checkDailyActTag()
     tasksCount = 20
     CURRENT_STATE = STATE.STAR_TASK
     while(tasksCount > 0):
@@ -147,14 +160,14 @@ if __name__ == "__main__":
                 img = getImg()
                 if not hasActGUI(img):
                     squre_tap(256,9, 289, 42)
-                    sleep_for_next_conversation()
+                    sleep_hold()
                 else:
                     result = clickZGBtn()
                     if result:
                         CURRENT_STATE = STATE.ON_THE_WAY_HAVE
                         break
                     print("STATE.STAR_TASK: go wrong")
-                sleep_for_next_conversation()
+                sleep_hold()
                 retryCount+=1
 
         if CURRENT_STATE == STATE.ON_THE_WAY_HAVE:
@@ -180,14 +193,14 @@ if __name__ == "__main__":
             print("STATE.GO_TO_KILL")
             while(True):
                 clickEyesWork()
-                sleep_for_next_conversation()
+                sleep_hold()
                 # click tasklist
                 pos = None
                 retryCount = 0
                 while(not pos and retryCount < 5):
                     pos = getZGTaskPos()
                     retryCount +=1
-                    sleep_for_next_conversation()
+                    sleep_hold()
                 if(pos is None):
                     print("GO WRONG")
                 squre_tap(pos[0]-2, pos[1]+1, pos[0]+93, pos[1]+46)
