@@ -193,6 +193,24 @@ def getTapParam():
     """返回 (radius, duration) 元组"""
     return (getTapRadius(), getTapDuration())
 
+def getQuickTapDuration():
+    hour = datetime.now().hour
+    in_night_or_noon = (12 <= hour < 15) or (hour >= 22) or (hour < 4)
+
+    choices = [68, 72, 28, 78, 50, 58, 62]
+    weights = [10, 5, 25, 10, 30, 15, 5]
+
+    return random.choices(choices, weights=weights, k=1)[0]
+
+def getQuickTapRadius():
+    choices = [0.0287691, 0.014373779, 0.043151855, 0]
+    weights = [40, 35, 15, 10]
+    return random.choices(choices, weights=weights, k=1)[0]
+
+def getQuickTapParam():
+    """返回 (radius, duration) 元组"""
+    return (getQuickTapRadius(), getQuickTapDuration())
+
 
 def screenABPosByGamepersonPos(gpersonx, gpersony, gnpcx, gppcy):
     # person abpos 448 207

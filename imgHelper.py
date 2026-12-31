@@ -32,6 +32,14 @@ quick_eyes_TEMPLATE = cv2.imread(quick_eyes, cv2.IMREAD_COLOR)
 bag_flag = os.path.join(BASE_DIR, "assets", "bag_flag.png")
 bag_flag_TEMPLATE = cv2.imread(bag_flag, cv2.IMREAD_COLOR)
 
+julingtie = os.path.join(BASE_DIR, "assets", "julingtie.png")
+julingtie_TEMPLATE = cv2.imread(julingtie, cv2.IMREAD_COLOR)
+
+xunyaoguchong = os.path.join(BASE_DIR, "assets", "xunyaoguchong.png")
+xunyaoguchong_TEMPLATE = cv2.imread(xunyaoguchong, cv2.IMREAD_COLOR)
+every_day_task_flag = os.path.join(BASE_DIR, "assets", "every_day_task_flag.png")
+every_day_task_flag_TEMPLATE = cv2.imread(every_day_task_flag, cv2.IMREAD_COLOR)
+
 class CircleBtn:
     def __init__(self, x, y, radius):
         """
@@ -285,3 +293,12 @@ def findQuickEyes():
 
 def findBagFlag():
     return hasImg(bag_flag_TEMPLATE, 408, 14, 491, 45)
+
+def findJulingTie():
+    return hasImg(julingtie_TEMPLATE, 780, 250, 837, 305)
+
+def findxunyaoguchong():
+    return hasImg(xunyaoguchong_TEMPLATE, 780, 250, 837, 305)
+
+def findsingleTaskTag():
+    return hasImg(every_day_task_flag_TEMPLATE, 435, 46, 590, 91)

@@ -1,8 +1,8 @@
 import cv2
 from mcpapi import IOSMCP
 from rapidocr import RapidOCR
-from helper import mcp_result_to_bgr, posMapping, getTapParam
-from imgHelper import SqureBtn
+from helper import mcp_result_to_bgr, posMapping, getTapParam, getQuickTapParam
+from imgHelper import SqureBtn, getROI, hasAutoFightIcon
 import time
 import random
 import re
@@ -25,6 +25,10 @@ def getOcrEngine():
 
 def sendTap(x, y):
     params = getTapParam()
+    return mcp.tap_screen(x, y, params[0], params[1])
+
+def sendQuickTap(x,y):
+    params = getQuickTapParam()
     return mcp.tap_screen(x, y, params[0], params[1])
 
 def squre_tap(x1,y1, x2,y2):
@@ -67,6 +71,17 @@ def getRoundNumber(result):
 
     return None
 
+def is_in_fight(img):
+    roi = img[0:36,407:488]
+    result = engine(roi)
+    roundIdx = getRoundNumber(result)
+    if not roundIdx:
+        if hasAutoFightIcon(img):
+            squre_tap(838, 354, 877, 393)
+            return True
+        return False
+    return True
+
 def sleep_soft_fight():
     time.sleep(random.uniform(2.3, 3.8))
 
@@ -76,3 +91,8 @@ def tap_conversation():
     mapedresult = posMapping(randompos[0],randompos[1])
     sendTap(mapedresult[0], mapedresult[1])
 
+def getTalkBoxNPCnames(img):
+    x1,y1,x2,y2 = 90,270,228,300
+    roi = getROI( x1,y1,x2,y2, img)
+    result = engine(roi)
+    return result.txts
