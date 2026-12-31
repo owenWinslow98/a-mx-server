@@ -10,10 +10,9 @@ from rapidocr import RapidOCR
 from helper import save_image, is_pure_black, mcp_result_to_bgr,getPosByWord,getTapParam,posMapping,screenABPosByGamepersonPos,getPosByWordArr,divideNumbers
 from imshowTool import mouse_callback, imgToolInit,imshowV2
 from imgHelper import CircleBtn, SqureBtn,getGamePersonPos, hasConversationClose, hasShoppingItemSelected
-from scriptList import retractNav
 
 # 4656
-REFRESH_TIME = "48:06"
+REFRESH_TIME = "48:07"
 minute_part, second_part = REFRESH_TIME.split(":")
 engine = RapidOCR(
     params={
