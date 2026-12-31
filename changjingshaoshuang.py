@@ -66,7 +66,6 @@ if __name__ == "__main__":
                 if not is_in_fight_flag:
                     break
                 if is_in_fight_flag and hasAutoFightIcon(img):
-                    print("here")
                     squre_tap(838, 354, 877, 393)
                 sleep_soft_fight()
                 print("in fight")
@@ -118,8 +117,6 @@ if __name__ == "__main__":
             if not pos:
                 squre_tap(74, 16, 167,43)
             sleep_for_next_conversation()
-    
-        sleep_for_next_big_action()
         squre_tap(*next_dir)
         sleep_for_next_conversation()
         # 进入战斗会关闭弹窗 但是为了找妖王这里要关掉地图
